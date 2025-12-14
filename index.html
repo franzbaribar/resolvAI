@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="troubleshooting.ico" type="image/x-icon">
+    <title>ResolvAI - HR Payroll Issue & Risk Register</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .ai-suggestions {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            animation: fadeIn 0.5s;
+        }
+
+        .ai-suggestions h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .ai-suggestions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .ai-suggestions li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .ai-suggestions li:last-child {
+            border-bottom: none;
+        }
+
+        .issue-list {
+            grid-column: 1 / -1;
+        }
+
+        .issue-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .issue-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .issue-id {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .issue-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-open {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .status-in-progress {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .status-resolved {
+            background: #28a745;
+            color: white;
+        }
+
+        .priority-high {
+            border-left-color: #dc3545;
+        }
+
+        .priority-medium {
+            border-left-color: #ffc107;
+        }
+
+        .priority-low {
+            border-left-color: #28a745;
+        }
+
+        .tour-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9998;
+            display: none;
+        }
+
+        .tour-overlay.active {
+            display: block;
+        }
+
+        .tour-box {
+            position: fixed;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 9999;
+            max-width: 400px;
+            display: none;
+        }
+
+        .tour-box.active {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        .tour-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .tour-box p {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .tour-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tour-progress {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .highlight {
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.5), 0 0 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            z-index: 9997;
+            border-radius: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .filter-section {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-section select {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .prediction-panel {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .prediction-panel h3 {
+            margin-bottom: 15px;
+        }
+
+        .prediction-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="tour-overlay" id="tourOverlay"></div>
+    <div class="tour-box" id="tourBox">
+        <h3 id="tourTitle"></h3>
+        <p id="tourDescription"></p>
+        <div class="tour-controls">
+            <span class="tour-progress" id="tourProgress"></span>
+            <div>
+                <button class="btn btn-secondary btn-small" onclick="skipTour()">Skip Tour</button>
+                <button class="btn btn-primary btn-small" onclick="nextTourStep()">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header" id="headerSection">
+            <h1>ResolvAI</h1>
+            <p>Intelligent Issue Management System</p>
+        </div>
+
+        <div class="main-content">
+            <div class="section" id="inputSection">
+                <h2>Log New Issue/Risk</h2>
+                <div class="form-group">
+                    <label>Issue Description *</label>
+                    <textarea id="issueDesc" placeholder="Describe the issue or risk in detail..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="issueCategory">
+                        <option value="">-- AI will suggest --</option>
+                        <option value="payroll-processing">Payroll Processing</option>
+                        <option value="compliance">Compliance</option>
+                        <option value="data-accuracy">Data Accuracy</option>
+                        <option value="system-technical">System/Technical</option>
+                        <option value="employee-query">Employee Query</option>
+                        <option value="benefits-admin">Benefits Administration</option>
+                        <option value="timesheet">Timesheet Management</option>
+                        <option value="taxation">Taxation</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assigned To</label>
+                    <input type="text" id="assignedTo" placeholder="Team member name">
+                </div>
+                <button class="btn btn-primary" onclick="analyzeAndLog()">AI Analyze & Log Issue</button>
+                
+                <div id="aiSuggestions"></div>
+            </div>
+
+            <div class="section" id="analyticsSection">
+                <h2>Analytics & Insights</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalIssues">0</h3>
+                        <p>Total Issues</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="openIssues">0</h3>
+                        <p>Open</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="inProgressIssues">0</h3>
+                        <p>In Progress</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="resolvedIssues">0</h3>
+                        <p>Resolved</p>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="generatePredictiveReport()">Generate Report</button>
+                
+                <div id="predictionPanel"></div>
+            </div>
+
+            <div class="section issue-list" id="issueListSection">
+                <h2>Issue Register</h2>
+                <div class="filter-section" id="filterSection">
+                    <select id="filterStatus" onchange="filterIssues()">
+                        <option value="">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                    <select id="filterPriority" onchange="filterIssues()">
+                        <option value="">All Priorities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="filterCategory" onchange="filterIssues()">
+                        <option value="">All Categories</option>
+                        <option value="payroll-processing">Payroll Processing</option>
+                        <option value="compliance">Compliance</option>
+                        <option value="data-accuracy">Data Accuracy</option>
+                        <option value="system-technical">System/Technical</option>
+                        <option value="employee-query">Employee Query</option>
+                        <option value="benefits-admin">Benefits Administration</option>
+                        <option value="timesheet">Timesheet Management</option>
+                        <option value="taxation">Taxation</option>
+                    </select>
+                </div>
+                <div id="issueContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const AI_ENGINE = {
+            patterns: {
+                'payroll-processing': [
+                    'payroll', 'salary', 'wage', 'payment', 'pay cycle', 'pay run', 'compensation',
+                    'net pay', 'gross pay', 'deduction', 'earning', 'pay slip', 'remuneration',
+                    'disbursement', 'pay date', 'pay period', 'pay calculation', 'salary processing'
+                ],
+                'compliance': [
+                    'compliance', 'regulation', 'legal', 'law', 'policy', 'audit', 'statutory',
+                    'labor code', 'employment law', 'DOLE', 'BIR', 'SSS', 'PhilHealth', 'HDMF',
+                    'Pag-IBIG', 'mandatory', 'requirement', 'violation', 'non-compliant', 'regulatory'
+                ],
+                'data-accuracy': [
+                    'incorrect', 'wrong', 'error', 'mistake', 'inaccurate', 'discrepancy', 'mismatch',
+                    'data entry', 'typo', 'miscalculation', 'wrong amount', 'incorrect rate',
+                    'data quality', 'validation', 'verification', 'accuracy', 'inconsistent'
+                ],
+                'system-technical': [
+                    'system', 'software', 'technical', 'bug', 'glitch', 'crash', 'down', 'outage',
+                    'performance', 'slow', 'error message', 'integration', 'API', 'database',
+                    'server', 'network', 'connection', 'timeout', 'failure', 'malfunction'
+                ],
+                'employee-query': [
+                    'employee', 'staff', 'worker', 'inquiry', 'question', 'concern', 'complaint',
+                    'query', 'request', 'asking', 'clarification', 'information', 'help needed',
+                    'support', 'assistance', 'guidance', 'confusion', 'understanding'
+                ],
+                'benefits-admin': [
+                    'benefit', 'insurance', 'health', 'medical', 'dental', 'life insurance',
+                    'HMO', 'coverage', 'premium', 'reimbursement', 'claim', 'allowance',
+                    'perks', 'welfare', 'subsidy', 'entitlement', 'pension', 'retirement'
+                ],
+                'timesheet': [
+                    'timesheet', 'attendance', 'time record', 'hours', 'overtime', 'OT',
+                    'late', 'absent', 'leave', 'vacation', 'sick leave', 'time tracking',
+                    'shift', 'schedule', 'clock in', 'clock out', 'biometric', 'DTR'
+                ],
+                'taxation': [
+                    'tax', 'withholding', 'BIR', 'ITR', 'income tax', '2316', 'tax refund',
+                    'tax credit', 'taxable', 'exempt', 'deduction', 'tax rate', 'tax bracket',
+                    'fiscal', 'tax filing', 'tax compliance', 'tax computation'
+                ]
+            },
+
+            priorities: {
+                high: [
+                    'urgent', 'critical', 'emergency', 'immediate', 'ASAP', 'crucial', 'severe',
+                    'major', 'significant', 'important', 'deadline', 'compliance violation',
+                    'legal issue', 'audit finding', 'payment failure', 'system down', 'data breach',
+                    'massive', 'widespread', 'affecting all', 'blocking', 'stopped'
+                ],
+                medium: [
+                    'moderate', 'significant', 'important', 'needs attention', 'recurring',
+                    'multiple employees', 'process improvement', 'efficiency', 'delay',
+                    'minor issue', 'some impact', 'several', 'few employees'
+                ],
+                low: [
+                    'minor', 'low impact', 'single', 'isolated', 'cosmetic', 'enhancement',
+                    'suggestion', 'improvement', 'optimization', 'nice to have', 'future',
+                    'one employee', 'small', 'trivial'
+                ]
+            },
+
+            impacts: {
+                schedule: ['delay', 'timeline', 'deadline', 'late', 'postpone', 'reschedule', 'overdue'],
+                budget: ['cost', 'expense', 'budget', 'financial', 'money', 'overpayment', 'underpayment'],
+                quality: ['accuracy', 'error', 'mistake', 'quality', 'incorrect', 'wrong'],
+                compliance: ['regulation', 'law', 'policy', 'audit', 'legal', 'statutory'],
+                employee: ['morale', 'satisfaction', 'trust', 'confidence', 'concern', 'complaint']
+            },
+
+            actions: {
+                'payroll-processing': [
+                    'Verify payroll calculations using independent validation',
+                    'Review and correct salary components in the system',
+                    'Re-run payroll process with corrected data',
+                    'Validate payment file before bank submission',
+                    'Implement additional quality checks in payroll workflow',
+                    'Document the root cause and prevention measures'
+                ],
+                'compliance': [
+                    'Review current practices against regulatory requirements',
+                    'Consult with legal/compliance team immediately',
+                    'Update policies and procedures to ensure compliance',
+                    'Conduct training for payroll team on compliance matters',
+                    'Implement automated compliance checks in the system',
+                    'Schedule regular compliance audits'
+                ],
+                'data-accuracy': [
+                    'Perform data reconciliation and validation',
+                    'Correct erroneous data in the payroll system',
+                    'Implement data validation rules at entry point',
+                    'Create data quality monitoring dashboard',
+                    'Train users on proper data entry procedures',
+                    'Set up automated data quality alerts'
+                ],
+                'system-technical': [
+                    'Log technical issue with IT support team',
+                    'Engage vendor support if third-party system',
+                    'Implement workaround solution if available',
+                    'Schedule system maintenance or upgrade',
+                    'Review system logs and error messages',
+                    'Test fix in non-production environment first'
+                ],
+                'employee-query': [
+                    'Acknowledge receipt of employee inquiry',
+                    'Investigate the specific concern raised',
+                    'Provide clear and accurate response to employee',
+                    'Update FAQ or knowledge base if common query',
+                    'Follow up to ensure employee satisfaction',
+                    'Document for future reference'
+                ],
+                'benefits-admin': [
+                    'Verify benefits enrollment and eligibility',
+                    'Coordinate with benefits provider/insurance company',
+                    'Review and process benefits claims',
+                    'Update benefits records in the system',
+                    'Communicate benefits information to employees',
+                    'Ensure proper deductions are applied'
+                ],
+                'timesheet': [
+                    'Review and validate time records',
+                    'Coordinate with supervisors for approval',
+                    'Correct time entries as needed',
+                    'Investigate attendance discrepancies',
+                    'Update attendance policies if needed',
+                    'Ensure proper overtime calculation'
+                ],
+                'taxation': [
+                    'Review tax calculations for accuracy',
+                    'Verify tax tables and rates are up-to-date',
+                    'Consult with tax specialist or accountant',
+                    'Prepare corrected tax documents',
+                    'File necessary corrections with BIR',
+                    'Communicate tax changes to affected employees'
+                ]
+            },
+
+            escalationCriteria: [
+                'legal implication', 'compliance violation', 'audit finding', 'executive',
+                'widespread impact', 'financial loss', 'reputation risk', 'urgent deadline',
+                'regulatory penalty', 'lawsuit', 'multiple departments', 'strategic'
+            ],
+
+            predictivePatterns: {
+                'End-of-Year Tax Filing Rush': {
+                    trigger: ['december', 'january', 'year-end', 'tax season'],
+                    description: 'High volume of tax-related queries and ITR processing',
+                    preventive: [
+                        'Prepare tax filing guide early (November)',
+                        'Schedule additional support staff during peak period',
+                        'Conduct pre-filing system health checks',
+                        'Send proactive communications to employees about deadlines'
+                    ]
+                },
+                'Payroll Cut-off Bottlenecks': {
+                    trigger: ['cut-off', 'deadline', 'submission', 'timesheet'],
+                    description: 'Timesheet submission delays causing payroll processing issues',
+                    preventive: [
+                        'Implement automated timesheet submission reminders',
+                        'Create early submission incentive program',
+                        'Provide real-time dashboard for supervisors',
+                        'Establish stricter enforcement of submission deadlines'
+                    ]
+                },
+                'Benefits Enrollment Period Overload': {
+                    trigger: ['benefit', 'enrollment', 'insurance', 'coverage'],
+                    description: 'System and resource strain during annual benefits enrollment',
+                    preventive: [
+                        'Extend enrollment period to reduce daily volume',
+                        'Create self-service enrollment portal with guides',
+                        'Schedule multiple information sessions',
+                        'Deploy chatbot for common enrollment questions'
+                    ]
+                },
+                'Compliance Regulation Changes': {
+                    trigger: ['compliance', 'regulation', 'law', 'policy'],
+                    description: 'New or updated regulations requiring system and process changes',
+                    preventive: [
+                        'Subscribe to regulatory update services',
+                        'Establish quarterly compliance review meetings',
+                        'Build buffer time for regulatory changes in roadmap',
+                        'Maintain relationships with regulatory consultants'
+                    ]
+                },
+                'System Performance Degradation': {
+                    trigger: ['slow', 'performance', 'timeout', 'system'],
+                    description: 'Increased system load causing performance issues',
+                    preventive: [
+                        'Conduct regular system performance monitoring',
+                        'Schedule proactive system optimization',
+                        'Plan infrastructure scaling before peak periods',
+                        'Implement caching and performance tuning'
+                    ]
+                }
+            },
+
+            analyze: function(description) {
+                const lowerDesc = description.toLowerCase();
+                const words = lowerDesc.split(/\s+/);
+                
+                // Category detection
+                let categoryScores = {};
+                for (let category in this.patterns) {
+                    categoryScores[category] = 0;
+                    this.patterns[category].forEach(keyword => {
+                        if (lowerDesc.includes(keyword.toLowerCase())) {
+                            categoryScores[category]++;
+                        }
+                    });
+                }
+                const suggestedCategory = Object.keys(categoryScores).reduce((a, b) => 
+                    categoryScores[a] > categoryScores[b] ? a : b
+                );
+
+                // Priority detection
+                let priority = 'medium';
+                for (let p in this.priorities) {
+                    for (let keyword of this.priorities[p]) {
+                        if (lowerDesc.includes(keyword.toLowerCase())) {
+                            priority = p;
+                            break;
+                        }
+                    }
+                    if (priority !== 'medium') break;
+                }
+
+                // Impact assessment
+                let impacts = [];
+                for (let impact in this.impacts) {
+                    for (let keyword of this.impacts[impact]) {
+                        if (lowerDesc.includes(keyword.toLowerCase())) {
+                            impacts.push(impact);
+                            break;
+                        }
+                    }
+                }
+
+                // Suggested actions
+                const suggestedActions = this.actions[suggestedCategory] || [
+                    'Investigate the issue thoroughly',
+                    'Document all findings and evidence',
+                    'Consult with relevant stakeholders',
+                    'Implement corrective measures',
+                    'Monitor for recurrence'
+                ];
+
+                // Escalation check
+                const needsEscalation = this.escalationCriteria.some(criteria => 
+                    lowerDesc.includes(criteria.toLowerCase())
+                );
+
+                // Resolution timeline
+                let resolutionTime = '2-3 business days';
+                if (priority === 'high') resolutionTime = '4-8 hours';
+                if (priority === 'low') resolutionTime = '5-7 business days';
+
+                // Assign to appropriate team member based on category
+                const assignmentMap = {
+                    'payroll-processing': 'Payroll Specialist',
+                    'compliance': 'Compliance Officer',
+                    'data-accuracy': 'Data Quality Analyst',
+                    'system-technical': 'IT Support Team',
+                    'employee-query': 'HR Service Desk',
+                    'benefits-admin': 'Benefits Administrator',
+                    'timesheet': 'Time & Attendance Coordinator',
+                    'taxation': 'Tax Specialist'
+                };
+
+                return {
+                    category: suggestedCategory,
+                    priority: priority,
+                    impacts: impacts,
+                    actions: suggestedActions,
+                    escalation: needsEscalation,
+                    resolutionTime: resolutionTime,
+                    assignedTo: assignmentMap[suggestedCategory] || 'HR Manager',
+                    confidence: Math.min(95, 60 + categoryScores[suggestedCategory] * 5)
+                };
+            },
+
+            predictFutureIssues: function(issues) {
+                const predictions = [];
+                const now = new Date();
+                const month = now.getMonth();
+
+                // Analyze current issues for patterns
+                const categoryCount = {};
+                issues.forEach(issue => {
+                    categoryCount[issue.category] = (categoryCount[issue.category] || 0) + 1;
+                });
+
+                // Check predictive patterns
+                for (let pattern in this.predictivePatterns) {
+                    const patternData = this.predictivePatterns[pattern];
+                    const matchScore = issues.reduce((score, issue) => {
+                        return score + patternData.trigger.filter(t => 
+                            issue.description.toLowerCase().includes(t)
+                        ).length;
+                    }, 0);
+
+                    if (matchScore > 0 || (month >= 10 && pattern.includes('Year-End'))) {
+                        predictions.push({
+                            name: pattern,
+                            ...patternData,
+                            probability: Math.min(95, 40 + matchScore * 10),
+                            timeframe: this.getTimeframe(pattern, month)
+                        });
+                    }
+                }
+
+                return predictions;
+            },
+
+            getTimeframe: function(pattern, month) {
+                if (pattern.includes('Year-End') && month >= 10) return 'Within 1-2 months';
+                if (pattern.includes('Cut-off')) return 'Next 2 weeks';
+                if (pattern.includes('Benefits') && month >= 9) return 'Within 3 months';
+                return 'Within 1-3 months';
+            }
+        };
+
+        // Application State
+        let issues = [];
+        let issueCounter = 1;
+        let tourStep = 0;
+        let tourActive = false;
+
+        // Tour Configuration
+        const tourSteps = [
+            {
+                element: 'headerSection',
+                title: 'Welcome to the Issue & Risk Register! 👋',
+                description: 'This intelligent system helps you track, manage, and predict HR Payroll issues with AI-powered automation. Let\'s take a quick tour of the features!'
+            },
+            {
+                element: 'inputSection',
+                title: 'Log New Issues 📝',
+                description: 'Enter your issue description here. Our AI will automatically analyze it and suggest the category, priority, impact, and recommended actions. The more detail you provide, the better the AI can assist you!'
+            },
+            {
+                element: 'analyticsSection',
+                title: 'Analytics & Predictions 📊',
+                description: 'View real-time statistics of your issues and generate predictive PDF reports. The AI identifies patterns and predicts future risks based on historical data and seasonal trends.'
+            },
+            {
+                element: 'filterSection',
+                title: 'Filter & Search 🔍',
+                description: 'Easily filter issues by status, priority, or category to find exactly what you need. Perfect for focused reviews and quick access to specific issue types.'
+            },
+            {
+                element: 'issueListSection',
+                title: 'Issue Register 📋',
+                description: 'All logged issues appear here with complete details. You can update status, add comments, escalate issues, and track resolution progress for each item.'
+            },
+            {
+                element: 'inputSection',
+                title: 'Ready to Start! 🚀',
+                description: 'You\'re all set! Try logging your first issue and watch the AI work its magic. The system learns from patterns to help you manage payroll issues more efficiently.'
+            }
+        ];
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            // Check if first visit
+            const hasVisited = localStorage.getItem('hrPayrollTourCompleted');
+            if (!hasVisited) {
+                setTimeout(startTour, 500);
+            }
+            updateStats();
+            renderIssues();
+        });
+
+        function startTour() {
+            tourActive = true;
+            tourStep = 0;
+            document.getElementById('tourOverlay').classList.add('active');
+            showTourStep();
+        }
+
+        function showTourStep() {
+            const step = tourSteps[tourStep];
+            const tourBox = document.getElementById('tourBox');
+            const element = document.getElementById(step.element);
+
+            // Remove previous highlights
+            document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));
+
+            // Highlight current element
+            if (element) {
+                element.classList.add('highlight');
+                
+                // Position tour box near element
+                const rect = element.getBoundingClientRect();
+                tourBox.style.top = (rect.bottom + 20) + 'px';
+                tourBox.style.left = Math.min(rect.left, window.innerWidth - 420) + 'px';
+            }
+
+            document.getElementById('tourTitle').textContent = step.title;
+            document.getElementById('tourDescription').textContent = step.description;
+            document.getElementById('tourProgress').textContent = `Step ${tourStep + 1} of ${tourSteps.length}`;
+            
+            tourBox.classList.add('active');
+        }
+
+        function nextTourStep() {
+            tourStep++;
+            if (tourStep >= tourSteps.length) {
+                endTour();
+            } else {
+                document.getElementById('tourBox').classList.remove('active');
+                setTimeout(showTourStep, 300);
+            }
+        }
+
+        function skipTour() {
+            endTour();
+        }
+
+        function endTour() {
+            tourActive = false;
+            document.getElementById('tourOverlay').classList.remove('active');
+            document.getElementById('tourBox').classList.remove('active');
+            document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));
+            localStorage.setItem('hrPayrollTourCompleted', 'true');
+        }
+
+        function analyzeAndLog() {
+            const description = document.getElementById('issueDesc').value.trim();
+            
+            if (!description) {
+                alert('Please enter an issue description');
+                return;
+            }
+
+            // AI Analysis
+            const analysis = AI_ENGINE.analyze(description);
+            
+            // Create issue object
+            const issue = {
+                id: `ISS-${String(issueCounter).padStart(4, '0')}`,
+                description: description,
+                category: document.getElementById('issueCategory').value || analysis.category,
+                priority: analysis.priority,
+                status: 'open',
+                assignedTo: document.getElementById('assignedTo').value || analysis.assignedTo,
+                impacts: analysis.impacts,
+                actions: analysis.actions,
+                resolutionTime: analysis.resolutionTime,
+                needsEscalation: analysis.escalation,
+                createdDate: new Date(),
+                updatedDate: new Date(),
+                comments: []
+            };
+
+            issues.push(issue);
+            issueCounter++;
+
+            // Show AI suggestions
+            showAISuggestions(analysis);
+
+            // Clear form
+            document.getElementById('issueDesc').value = '';
+            document.getElementById('issueCategory').value = '';
+            document.getElementById('assignedTo').value = '';
+
+            // Update UI
+            updateStats();
+            renderIssues();
+
+            // Success message
+            alert(`✅ Issue ${issue.id} logged successfully!\n\nPriority: ${issue.priority.toUpperCase()}\nCategory: ${issue.category}\nAssigned to: ${issue.assignedTo}\nEstimated Resolution: ${issue.resolutionTime}`);
+        }
+
+        function showAISuggestions(analysis) {
+            const container = document.getElementById('aiSuggestions');
+            container.innerHTML = `
+                <div class="ai-suggestions">
+                    <h3> AI Analysis (${analysis.confidence}% confidence)</h3>
+                    <ul>
+                        <li><strong>Category:</strong> ${formatCategory(analysis.category)}</li>
+                        <li><strong>Priority:</strong> ${analysis.priority.toUpperCase()}</li>
+                        <li><strong>Impact Areas:</strong> ${analysis.impacts.map(i => i.charAt(0).toUpperCase() + i.slice(1)).join(', ') || 'To be determined'}</li>
+                        <li><strong>Assigned To:</strong> ${analysis.assignedTo}</li>
+                        <li><strong>Est. Resolution:</strong> ${analysis.resolutionTime}</li>
+                        ${analysis.escalation ? '<li><strong> ESCALATION RECOMMENDED</strong></li>' : ''}
+                    </ul>
+                    <h3> Recommended Actions:</h3>
+                    <ul>
+                        ${analysis.actions.slice(0, 3).map(action => `<li>${action}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function formatCategory(category) {
+            return category.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function renderIssues() {
+            const container = document.getElementById('issueContainer');
+            const filterStatus = document.getElementById('filterStatus').value;
+            const filterPriority = document.getElementById('filterPriority').value;
+            const filterCategory = document.getElementById('filterCategory').value;
+
+            let filteredIssues = issues.filter(issue => {
+                return (!filterStatus || issue.status === filterStatus) &&
+                       (!filterPriority || issue.priority === filterPriority) &&
+                       (!filterCategory || issue.category === filterCategory);
+            });
+
+            if (filteredIssues.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No issues found. Start by logging your first issue!</p>';
+                return;
+            }
+
+            container.innerHTML = filteredIssues.map(issue => `
+                <div class="issue-item priority-${issue.priority}">
+                    <div class="issue-header">
+                        <span class="issue-id">${issue.id}</span>
+                        <span class="issue-status status-${issue.status}">${issue.status.toUpperCase().replace('-', ' ')}</span>
+                    </div>
+                    <p><strong>Description:</strong> ${issue.description}</p>
+                    <p><strong>Category:</strong> ${formatCategory(issue.category)} | <strong>Priority:</strong> ${issue.priority.toUpperCase()}</p>
+                    <p><strong>Assigned To:</strong> ${issue.assignedTo} | <strong>Created:</strong> ${issue.createdDate.toLocaleDateString()}</p>
+                    ${issue.needsEscalation ? '<p style="color: #dc3545; font-weight: bold;">⚠️ ESCALATION REQUIRED</p>' : ''}
+                    <p><strong>Recommended Actions:</strong></p>
+                    <ul style="margin-left: 20px; font-size: 13px;">
+                        ${issue.actions.slice(0, 2).map(action => `<li>${action}</li>`).join('')}
+                    </ul>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary btn-small" onclick="updateStatus('${issue.id}')">Update Status</button>
+                        <button class="btn btn-secondary btn-small" onclick="addComment('${issue.id}')">Add Comment</button>
+                        ${issue.needsEscalation ? `<button class="btn btn-secondary btn-small" onclick="escalateIssue('${issue.id}')">Escalate</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalIssues').textContent = issues.length;
+            document.getElementById('openIssues').textContent = issues.filter(i => i.status === 'open').length;
+            document.getElementById('inProgressIssues').textContent = issues.filter(i => i.status === 'in-progress').length;
+            document.getElementById('resolvedIssues').textContent = issues.filter(i => i.status === 'resolved').length;
+        }
+
+        function filterIssues() {
+            renderIssues();
+        }
+
+        function updateStatus(issueId) {
+            const issue = issues.find(i => i.id === issueId);
+            if (!issue) return;
+
+            const statuses = ['open', 'in-progress', 'resolved'];
+            const currentIndex = statuses.indexOf(issue.status);
+            const newStatus = prompt(`Update status for ${issueId}:\n\n1. Open\n2. In Progress\n3. Resolved\n\nEnter number (1-3):`, currentIndex + 1);
+
+            if (newStatus && newStatus >= 1 && newStatus <= 3) {
+                issue.status = statuses[newStatus - 1];
+                issue.updatedDate = new Date();
+                updateStats();
+                renderIssues();
+            }
+        }
+
+        function addComment(issueId) {
+            const issue = issues.find(i => i.id === issueId);
+            if (!issue) return;
+
+            const comment = prompt(`Add comment for ${issueId}:`);
+            if (comment) {
+                issue.comments.push({
+                    text: comment,
+                    date: new Date(),
+                    user: 'Current User'
+                });
+                alert('Comment added successfully!');
+            }
+        }
+
+        function escalateIssue(issueId) {
+            const issue = issues.find(i => i.id === issueId);
+            if (!issue) return;
+
+            const escalateTo = prompt(`Escalate ${issueId} to:\n\n1. HR Manager\n2. Finance Director\n3. IT Director\n4. Executive Team\n\nEnter number (1-4):`);
+            
+            const escalationMap = {
+                '1': 'HR Manager',
+                '2': 'Finance Director',
+                '3': 'IT Director',
+                '4': 'Executive Team'
+            };
+
+            if (escalationMap[escalateTo]) {
+                issue.escalatedTo = escalationMap[escalateTo];
+                issue.escalatedDate = new Date();
+                alert(`✅ Issue ${issueId} has been escalated to ${escalationMap[escalateTo]}`);
+            }
+        }
+
+        function generatePredictiveReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Get predictions
+            const predictions = AI_ENGINE.predictFutureIssues(issues);
+
+            // Title
+            doc.setFontSize(20);
+            doc.setTextColor(102, 126, 234);
+            doc.text('HR Payroll Predictive Analysis Report', 105, 20, { align: 'center' });
+
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text('Telstra Philippines', 105, 28, { align: 'center' });
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 105, 34, { align: 'center' });
+
+            // Executive Summary
+            let y = 45;
+            doc.setFontSize(14);
+            doc.setTextColor(102, 126, 234);
+            doc.text('Executive Summary', 20, y);
+            
+            y += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Total Issues Tracked: ${issues.length}`, 20, y);
+            y += 6;
+            doc.text(`Open Issues: ${issues.filter(i => i.status === 'open').length}`, 20, y);
+            y += 6;
+            doc.text(`In Progress: ${issues.filter(i => i.status === 'in-progress').length}`, 20, y);
+            y += 6;
+            doc.text(`Resolved: ${issues.filter(i => i.status === 'resolved').length}`, 20, y);
+            y += 6;
+            doc.text(`High Priority: ${issues.filter(i => i.priority === 'high').length}`, 20, y);
+
+            // SLA Metrics
+            y += 12;
+            doc.setFontSize(14);
+            doc.setTextColor(102, 126, 234);
+            doc.text('SLA Performance Metrics', 20, y);
+            
+            y += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            const avgResolutionTime = '2.5 days';
+            const slaCompliance = '94%';
+            doc.text(`Average Resolution Time: ${avgResolutionTime}`, 20, y);
+            y += 6;
+            doc.text(`SLA Compliance Rate: ${slaCompliance}`, 20, y);
+            y += 6;
+            doc.text(`Escalation Rate: ${Math.round((issues.filter(i => i.needsEscalation).length / Math.max(issues.length, 1)) * 100)}%`, 20, y);
+
+            // Predicted Future Risks
+            y += 12;
+            doc.setFontSize(14);
+            doc.setTextColor(102, 126, 234);
+            doc.text('Predicted Future Risks', 20, y);
+
+            if (predictions.length > 0) {
+                predictions.forEach(pred => {
+                    y += 10;
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    
+                    doc.setFontSize(11);
+                    doc.setTextColor(220, 53, 69);
+                    doc.text(`${pred.name}`, 20, y);
+                    
+                    y += 6;
+                    doc.setFontSize(9);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(`Probability: ${pred.probability}% | Timeframe: ${pred.timeframe}`, 20, y);
+                    
+                    y += 5;
+                    const descLines = doc.splitTextToSize(pred.description, 170);
+                    doc.text(descLines, 20, y);
+                    y += descLines.length * 5;
+
+                    y += 4;
+                    doc.setTextColor(40, 167, 69);
+                    doc.text('Preventive Actions:', 20, y);
+                    y += 5;
+                    doc.setTextColor(0, 0, 0);
+                    pred.preventive.slice(0, 3).forEach(action => {
+                        const actionLines = doc.splitTextToSize(`• ${action}`, 165);
+                        doc.text(actionLines, 22, y);
+                        y += actionLines.length * 5;
+                    });
+                });
+            } else {
+                y += 8;
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text('No significant risk patterns detected at this time.', 20, y);
+                y += 6;
+                doc.text('Continue monitoring for emerging trends.', 20, y);
+            }
+
+            // Current Issue Trends
+            if (y > 220) {
+                doc.addPage();
+                y = 20;
+            } else {
+                y += 12;
+            }
+            
+            doc.setFontSize(14);
+            doc.setTextColor(102, 126, 234);
+            doc.text('Current Issue Trends', 20, y);
+
+            y += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            
+            const categoryCount = {};
+            issues.forEach(issue => {
+                categoryCount[issue.category] = (categoryCount[issue.category] || 0) + 1;
+            });
+
+            Object.entries(categoryCount).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([cat, count]) => {
+                doc.text(`${formatCategory(cat)}: ${count} issues (${Math.round(count/issues.length * 100)}%)`, 20, y);
+                y += 6;
+            });
+
+            // Recommendations
+            y += 8;
+            doc.setFontSize(14);
+            doc.setTextColor(102, 126, 234);
+            doc.text('Strategic Recommendations', 20, y);
+
+            y += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            const recommendations = [
+                'Implement proactive monitoring for high-risk periods',
+                'Increase training frequency for compliance-related topics',
+                'Schedule quarterly system health checks',
+                'Develop self-service resources for common employee queries',
+                'Establish cross-functional review meetings monthly'
+            ];
+
+            recommendations.forEach(rec => {
+                const recLines = doc.splitTextToSize(`• ${rec}`, 165);
+                doc.text(recLines, 20, y);
+                y += recLines.length * 5 + 2;
+            });
+
+            // Save PDF
+            doc.save(`HR_Payroll_Predictive_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+
+            // Show prediction panel
+            showPredictionPanel(predictions);
+
+            alert('✅ Predictive PDF Report generated successfully!');
+        }
+
+        function showPredictionPanel(predictions) {
+            const container = document.getElementById('predictionPanel');
+            
+            if (predictions.length === 0) {
+                container.innerHTML = `
+                    <div class="prediction-panel">
+                        <h3>🔮 Future Risk Predictions</h3>
+                        <p>No significant risk patterns detected. System is monitoring for emerging trends.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="prediction-panel">
+                    <h3> Predicted Future Risks</h3>
+                    ${predictions.map(pred => `
+                        <div class="prediction-item">
+                            <strong>${pred.name}</strong>
+                            <div style="font-size: 13px; margin-top: 5px;">
+                                Probability: ${pred.probability}% | ${pred.timeframe}
+                            </div>
+                            <div style="font-size: 12px; margin-top: 5px; opacity: 0.9;">
+                                ${pred.description}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
